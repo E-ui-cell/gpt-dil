@@ -4,25 +4,24 @@ Install the [Terminal Mode userscript](https://raw.githubusercontent.com/E-ui-ce
 
 This is a separate Tampermonkey userscript named "GPT-DIL - Terminal Mode". It does not replace or modify the existing Plain Text Payload userscript.
 
-The script asks ChatGPT to answer in plain, terminal-friendly text: no Markdown headings, bullets, numbered lists, tables, emphasis, Markdown links, or fenced code blocks. Commands, paths, logs, configuration, and source code should be returned as raw text, with meaningful indentation preserved.
+## Current status
 
-## What it changes
+Terminal Mode is intentionally inactive in version 0.2.0.
 
-The script intercepts outgoing POST requests to the ChatGPT conversation endpoints and appends the editable CUSTOM_PAYLOAD_TEXT instruction to the last text part of the latest user message. It supports fetch and XMLHttpRequest, including the legacy conversation route and the /prepare route. It does not add request fields, inspect response bodies, read headers, or add a UI.
+The previous implementation appended a formatting instruction to the latest user message. That polluted conversation content and was not a native Terminal Mode setting. The prompt injection has been removed.
 
-The instruction becomes part of the user message sent to ChatGPT and may appear in the conversation history.
+The sanitized protocol capture in evidence/chatgpt-web-model-baseline-2026-11-28.json records the native Think hint system_hints: ["reason"], but it does not identify a Terminal Mode or plain-output request field. The script therefore does not guess a field name or value.
 
-## Important limitation
+## What version 0.2.0 changes
 
-This is a prompt instruction, not an output filter. The model can ignore it or still produce Markdown. The script does not change the response renderer and does not disable DIL. Keep the separate Block DIL script enabled if you also want its response-side DIL filtering; the two scripts do different jobs.
+- Does not intercept fetch or XMLHttpRequest.
+- Does not modify request payloads.
+- Does not append text to user messages.
+- Stops an earlier Terminal Mode instance when its stop hook is available.
+- Exposes window.__GPT_DIL_TERMINAL_MODE__ with active: false and the reason it is inactive.
 
-## Configuration and controls
+## What is needed to implement the actual mode
 
-Edit CUSTOM_PAYLOAD_TEXT near the top of the script to change the instruction.
+A verified ChatGPT web request field and value that control terminal/plain output are required. An API field from a different endpoint is not evidence that the private ChatGPT web conversation endpoint accepts the same field.
 
-The page exposes window.__GPT_DIL_TERMINAL_MODE__ for manual control from DevTools:
-
-- window.__GPT_DIL_TERMINAL_MODE__.toggle() enables or disables request modification.
-- window.__GPT_DIL_TERMINAL_MODE__.stop() removes this script's hooks.
-
-The script is experimental and depends on ChatGPT's private conversation request format.
+The script must remain inactive until that field is established from an actual request capture or an authoritative protocol definition.
